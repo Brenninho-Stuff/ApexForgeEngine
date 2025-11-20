@@ -19,6 +19,7 @@ import funkin.ui.mainmenu.MainMenuState;
 import funkin.util.MouseUtil;
 import funkin.util.SerializerUtil;
 import funkin.util.SortUtil;
+import funkin.audio.FunkinSound;
 import haxe.ui.components.DropDown;
 import haxe.ui.containers.dialogs.CollapsibleDialog;
 import haxe.ui.core.Screen;
@@ -75,6 +76,8 @@ class DebugBoundingState extends FlxState
 
   override function create():Void
   {
+    FlxG.sound.music?.stop();
+    
     Paths.setCurrentLevel('week1');
 
     hudCam = new FlxCamera();
@@ -118,6 +121,11 @@ class DebugBoundingState extends FlxState
     initOffsetView();
 
     Cursor.show();
+    FunkinSound.playMusic('chartEditorLoop',
+    {
+      startingVolume: 0.0
+    });
+    FlxG.sound.music.fadeIn(10, 0, 1);
 
     super.create();
   }
@@ -345,6 +353,9 @@ class DebugBoundingState extends FlxState
 
     bg.setGraphicSize(Std.int(bg.width / FlxG.camera.zoom));
 
+    if (FlxG.mouse.justPressed || FlxG.mouse.justPressedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickDown"));
+    if (FlxG.mouse.justReleased || FlxG.mouse.justReleasedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickUp"));
+
     super.update(elapsed);
   }
 
@@ -405,6 +416,8 @@ class DebugBoundingState extends FlxState
       var suffix:String = '';
       var targetLabel:String = '';
 
+      var animations:Array<String> = swagChar.animation.getNameList();
+
       if (FlxG.keys.pressed.SHIFT) suffix = 'miss';
 
       if (FlxG.keys.justPressed.W) targetLabel = 'singUP$suffix';
@@ -418,13 +431,13 @@ class DebugBoundingState extends FlxState
 
         // Play the new animation if the IDs are the different.
         // Override the onion skin.
-        playCharacterAnimation(currentAnimationName, true);
+        if (animations.contains(targetLabel)) playCharacterAnimation(currentAnimationName, true);
       }
       else
       {
         // Replay the current animation if the IDs are the same.
         // Don't override the onion skin.
-        playCharacterAnimation(currentAnimationName, false);
+        if (animations.contains(targetLabel)) playCharacterAnimation(currentAnimationName, false);
       }
     }
 
