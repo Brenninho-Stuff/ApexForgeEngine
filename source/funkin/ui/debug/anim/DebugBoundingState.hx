@@ -62,6 +62,9 @@ class DebugBoundingState extends FlxState
 
   var currentAnimationName(get, never):String;
 
+  var offsetsArray:Array<Dynamic> = [];
+  var offsetsArrayIndex:Int = -1;
+
   function get_currentAnimationName():String
   {
     return offsetAnimationDropdown?.value?.id ?? "idle";
@@ -77,7 +80,6 @@ class DebugBoundingState extends FlxState
   override function create():Void
   {
     FlxG.sound.music?.stop();
-    
     Paths.setCurrentLevel('week1');
 
     hudCam = new FlxCamera();
@@ -126,6 +128,8 @@ class DebugBoundingState extends FlxState
       startingVolume: 0.0
     });
     FlxG.sound.music.fadeIn(10, 0, 1);
+
+    showDetails();
 
     super.create();
   }
@@ -256,9 +260,11 @@ class DebugBoundingState extends FlxState
         txtOffsetShit.y = FlxG.height - 20 - txtOffsetShit.height;
       }
 
-      if (FlxG.mouse.justReleased)
+      if (FlxG.mouse.justReleased && movingCharacter)
       {
-        movingCharacter = false;
+        offsetsArray.push(swagChar.animOffsets.copy());
+        offsetsArrayIndex = offsetsArray.length - 1;
+        showDetails();
       }
 
       if (FlxG.mouse.justReleased)
@@ -311,6 +317,7 @@ class DebugBoundingState extends FlxState
       var lv:DropDown = offsetEditorDialog.findComponent("swapper", DropDown);
       lv.selectedIndex = 0;
       curView = SPRITESHEET;
+      offsetsArray = [];
     }
 
     if (FlxG.keys.justReleased.TWO)
@@ -356,7 +363,55 @@ class DebugBoundingState extends FlxState
     if (FlxG.mouse.justPressed || FlxG.mouse.justPressedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickDown"));
     if (FlxG.mouse.justReleased || FlxG.mouse.justReleasedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickUp"));
 
+    if (FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.Z) undoOffset();
+    if (FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.Y) redoOffset();
+
     super.update(elapsed);
+  }
+
+  function undoOffset():Void
+  {
+    if (curView == ANIMATIONS)
+    {
+      if (offsetsArrayIndex > 0)
+      {
+        FunkinSound.playOnce(Paths.sound("chartingSounds/undo"));
+        offsetsArrayIndex -= 1;
+        swagChar.animationOffsets.set(currentAnimationName, offsetsArray[offsetsArrayIndex].copy());
+        swagChar.playAnimation(currentAnimationName);
+        showDetails();
+        txtOffsetShit.text = 'Offset: ' + swagChar.animOffsets;
+      } else {
+        trace("No action to undo.");
+        txtOffsetShit.text = 'Offset: ' + swagChar.animOffsets;
+      }
+    }
+  }
+
+  function redoOffset():Void
+  {
+    if (curView == ANIMATIONS)
+    {
+      if (offsetsArrayIndex < offsetsArray.length - 1)
+      {
+        FunkinSound.playOnce(Paths.sound("chartingSounds/stretchSNAP_UI"));
+        offsetsArrayIndex += 1;
+        swagChar.animationOffsets.set(currentAnimationName, offsetsArray[offsetsArrayIndex].copy());
+        swagChar.playAnimation(currentAnimationName);
+        showDetails();
+        txtOffsetShit.text = 'Offset: ' + swagChar.animOffsets;
+      } else {
+        trace("No action to redo.");
+        txtOffsetShit.text = 'Offset: ' + swagChar.animOffsets;
+      }
+    }
+  }
+
+  function showDetails()
+  {
+      trace("\n\n\n\nOFFSETS ARRAY: " + offsetsArray + "\n\n\n\n");
+      trace("\n\n\n\nOFFSETS ARRAY LENGTH: " + offsetsArray.length + "\n\n\n\n");
+      trace("\n\n\n\nOFFSETS ARRAY INDEX: " + offsetsArrayIndex + "\n\n\n\n");
   }
 
   override function destroy()
@@ -381,6 +436,10 @@ class DebugBoundingState extends FlxState
 
     if (FlxG.keys.justPressed.RBRACKET || FlxG.keys.justPressed.E)
     {
+      offsetsArray = [];
+      offsetsArray.push(swagChar.animOffsets.copy());
+      offsetsArrayIndex = offsetsArray.length - 1;
+
       if (offsetAnimationDropdown.selectedIndex + 1 <= offsetAnimationDropdown.dataSource.size)
       {
         offsetAnimationDropdown.selectedIndex += 1;
@@ -397,6 +456,10 @@ class DebugBoundingState extends FlxState
     }
     if (FlxG.keys.justPressed.LBRACKET || FlxG.keys.justPressed.Q)
     {
+      offsetsArray = [];
+      offsetsArray.push(swagChar.animOffsets.copy());
+      offsetsArrayIndex = offsetsArray.length - 1;
+      
       if (offsetAnimationDropdown.selectedIndex - 1 >= 0)
       {
         offsetAnimationDropdown.selectedIndex -= 1;
@@ -409,16 +472,16 @@ class DebugBoundingState extends FlxState
     }
 
     // Keyboards controls for general WASD "movement"
-    // modifies the animDrooffsetAnimationDropdownpDownMenu so that it's properly updated and shit
-    // and then it's just played and updated from the offsetAnimationDropdown callback, which is set in the loadAnimShit() function probabbly
+    // modifies the offsetAnimationDropdown so that it's properly updated and shit
+    // and then it's just played and updated from the offsetAnimationDropdown callback, which is set in the loadAnimShit() function probably
     if (FlxG.keys.justPressed.W || FlxG.keys.justPressed.S || FlxG.keys.justPressed.D || FlxG.keys.justPressed.A)
     {
       var suffix:String = '';
       var targetLabel:String = '';
 
-      var animations:Array<String> = swagChar.animation.getNameList();
-
       if (FlxG.keys.pressed.SHIFT) suffix = 'miss';
+
+      var animations:Array<String> = swagChar.animation.getNameList();
 
       if (FlxG.keys.justPressed.W) targetLabel = 'singUP$suffix';
       if (FlxG.keys.justPressed.S) targetLabel = 'singDOWN$suffix';
@@ -432,12 +495,18 @@ class DebugBoundingState extends FlxState
         // Play the new animation if the IDs are the different.
         // Override the onion skin.
         if (animations.contains(targetLabel)) playCharacterAnimation(currentAnimationName, true);
+        offsetsArray = [];
+        offsetsArray.push(swagChar.animOffsets.copy());
+        offsetsArrayIndex = offsetsArray.length - 1;
       }
       else
       {
         // Replay the current animation if the IDs are the same.
         // Don't override the onion skin.
         if (animations.contains(targetLabel)) playCharacterAnimation(currentAnimationName, false);
+        offsetsArray = [];
+        offsetsArray.push(swagChar.animOffsets.copy());
+        offsetsArrayIndex = offsetsArray.length - 1;
       }
     }
 
@@ -456,14 +525,18 @@ class DebugBoundingState extends FlxState
     // Plays the idle animation
     if (FlxG.keys.justPressed.SPACE)
     {
+      offsetsArray = [];
+      offsetsArray.push(swagChar.animOffsets.copy());
+      offsetsArrayIndex = offsetsArray.length - 1;
       offsetAnimationDropdown.value = {id: 'idle', text: 'idle'};
-
       playCharacterAnimation(currentAnimationName, true);
     }
 
     // Playback the animation
     if (FlxG.keys.justPressed.ENTER)
     {
+      offsetsArray = [];
+      offsetsArrayIndex = 0;
       playCharacterAnimation(currentAnimationName, false);
     }
 
@@ -485,6 +558,10 @@ class DebugBoundingState extends FlxState
 
       swagChar.animationOffsets.set(currentAnimationName, coolValues);
       swagChar.playAnimation(animName);
+
+      offsetsArray.push(swagChar.animOffsets.copy());
+      offsetsArrayIndex = offsetsArray.length - 1;
+      showDetails();
 
       txtOffsetShit.text = 'Offset: ' + coolValues;
       txtOffsetShit.y = FlxG.height - 20 - txtOffsetShit.height;
@@ -577,9 +654,15 @@ class DebugBoundingState extends FlxState
       if (event.data != null)
       {
         trace('Selected animation ${event.data.id}');
+        offsetsArrayIndex = 0;
+        offsetsArray = [];
         playCharacterAnimation(event.data.id, true);
       }
     }
+
+    offsetsArrayIndex = 0;
+    offsetsArray = [];
+    offsetsArray.push(swagChar.animOffsets.copy());
 
     txtOffsetShit.text = 'Offset: ' + swagChar.animOffsets;
     txtOffsetShit.y = FlxG.height - 20 - txtOffsetShit.height;
@@ -596,6 +679,10 @@ class DebugBoundingState extends FlxState
     var animName = str;
     swagChar.playAnimation(animName, true); // trace();
     trace(swagChar.animationOffsets.get(animName));
+
+    offsetsArray = [];
+    offsetsArray.push(swagChar.animationOffsets.get(animName));
+    offsetsArrayIndex = offsetsArray.length - 1;
 
     txtOffsetShit.text = 'Offset: ' + swagChar.animOffsets;
     txtOffsetShit.y = FlxG.height - 20 - txtOffsetShit.height;
