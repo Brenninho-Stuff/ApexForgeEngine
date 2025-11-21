@@ -363,9 +363,15 @@ class DebugBoundingState extends FlxState
     if (FlxG.mouse.justPressed || FlxG.mouse.justPressedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickDown"));
     if (FlxG.mouse.justReleased || FlxG.mouse.justReleasedMiddle) FunkinSound.playOnce(Paths.sound("chartingSounds/ClickUp"));
 
-    if (FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.Z) undoOffset();
-    if (FlxG.keys.pressed.CONTROL && FlxG.keys.justPressed.Y) redoOffset();
-
+    // CTRL+Z to undo an action.
+    // CTRL+Y to redo an action.
+    // "WINDOWS" key code is the same keycode as COMMAND on mac
+    if (FlxG.keys.pressed.CONTROL || FlxG.keys.pressed.WINDOWS)
+    {
+      if (FlxG.keys.justPressed.Z) undoOffset();
+      if (FlxG.keys.justPressed.Y) redoOffset();
+    }  
+    
     super.update(elapsed);
   }
 
