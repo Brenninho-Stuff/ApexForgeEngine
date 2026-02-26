@@ -292,6 +292,11 @@ class Constants
   public static final DEFAULT_OST_NAME:String = 'OFFICIAL OST';
 
   /**
+   * The default random capsule music to play in freeplay.
+   */
+  public static final DEFAULT_RANDOM_CAPSULE_MUSIC:String = 'freeplayRandom';
+
+  /**
    * The default preview start time for the songs in Freeplay.
    */
   public static final DEFAULT_PREVIEW_START_TIME:Float = 0;

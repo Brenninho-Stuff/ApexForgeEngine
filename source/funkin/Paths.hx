@@ -29,19 +29,17 @@ class Paths implements ConsoleClass
 
   public static function stripLibrary(path:String):String
   {
-    var parts:Array<String> = path.split(':');
-    if (parts.length < 2) return path;
-    return parts[1];
+    var idx = path.indexOf(":");
+    return if (idx == -1) path; else path.substr(idx + 1);
   }
 
   public static function getLibrary(path:String):String
   {
-    var parts:Array<String> = path.split(':');
-    if (parts.length < 2) return 'preload';
-    return parts[0];
+    var idx = path.indexOf(":");
+    return if (idx == -1) "preload"; else path.substr(0, idx);
   }
 
-  static function getPath(file:String, type:AssetType, library:Null<String>):String
+  public static function getPath(file:String, ?type:AssetType, ?library:String):String
   {
     if (library != null) return getLibraryPath(file, library);
 
@@ -72,7 +70,7 @@ class Paths implements ConsoleClass
     return 'assets/$file';
   }
 
-  public static function file(file:String, type:AssetType = TEXT, ?library:String):String
+  public static function file(file:String, ?type:AssetType, ?library:String):String
   {
     return getPath(file, type, library);
   }
@@ -174,6 +172,30 @@ class Paths implements ConsoleClass
     return xml('ui/$key', library);
   }
 
+  public static function fromPathsFunction(key:String, ?pathsFunction:PathsFunction):String
+  {
+    return switch (pathsFunction)
+    {
+      case FILE: file(key);
+      case ATLAS: animateAtlas(key);
+      case TXT: txt(key);
+      case FRAG: frag(key);
+      case VERT: vert(key);
+      case XML: xml(key);
+      case JSON: json(key);
+      case SRT: srt(key);
+      case SOUND: sound(key);
+      case MUSIC: music(key);
+      case VIDEOS: videos(key);
+      case SONG: song(key);
+      case INST: inst(key);
+      case VOICES: voices(key);
+      case FONT: font(key);
+      case UI: ui(key);
+      default: key;
+    }
+  }
+
   public static function getSparrowAtlas(key:String, ?library:String):FlxAtlasFrames
   {
     return FlxAtlasFrames.fromSparrow(image(key, library), file('images/$key.xml', library));
@@ -229,8 +251,21 @@ class Paths implements ConsoleClass
 
 enum abstract PathsFunction(String)
 {
+  var NONE;
+  var FILE;
+  var ATLAS;
+  var TXT;
+  var FRAG;
+  var VERT;
+  var XML;
+  var JSON;
+  var SRT;
+  var SOUND;
   var MUSIC;
+  var VIDEOS;
+  var SONG;
   var INST;
   var VOICES;
-  var SOUND;
+  var FONT;
+  var UI;
 }
