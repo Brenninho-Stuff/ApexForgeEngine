@@ -585,6 +585,11 @@ class Constants
   public static final EXT_DATA = "json";
 
   /**
+   * The file extensions supported for loading audio files.
+   */
+  public static final EXT_SOUNDS = ["ogg", "mp3", "wav", "opus", "flac"];
+
+  /**
    * OTHER
    */
   // ==============================
