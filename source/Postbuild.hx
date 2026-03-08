@@ -30,18 +30,13 @@ class Postbuild
 
       sys.FileSystem.deleteFile(BUILD_TIME_FILE);
 
-      Sys.println(' INFO '.bold().bg_blue() + ' Build took: ${format(end - start)}');
+      Sys.println(' INFO '.info() + ' Build took: ${format(end - start)}');
     }
   }
 
   static function format(time:Float, decimals:Int = 1):String
   {
-    var units = [
-      {name: "day", secs: 86400},
-      {name: "hour", secs: 3600},
-      {name: "minute", secs: 60},
-      {name: "second", secs: 1}
-    ];
+    var units = [{name: "day", secs: 86400}, {name: "hour", secs: 3600}, {name: "minute", secs: 60}, {name: "second", secs: 1}];
 
     var parts:Array<String> = [];
     var remaining:Float = time;

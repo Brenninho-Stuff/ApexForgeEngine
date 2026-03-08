@@ -31,7 +31,8 @@ class OsuManiaImporter
         currentSection = sectionRegex.matched(1);
         if (nonCSVLikeSections.contains(currentSection))
         {
-          Reflect.setField(result, currentSection, {});
+          Reflect.setField(result, currentSection, {
+          });
         }
         else
         {
@@ -45,8 +46,9 @@ class OsuManiaImporter
       {
         var parts:Array<String> = line.split(":");
         var key:String = StringTools.trim(parts.shift());
-        var value:String = StringTools.trim(parts.join(":"));
-        if (Reflect.field(result, currentSection) == null) Reflect.setField(result, currentSection, {});
+        var value:Any = parseValue(StringTools.trim(parts.join(":")));
+        if (Reflect.field(result, currentSection) == null) Reflect.setField(result, currentSection, {
+        });
         Reflect.setField(Reflect.field(result, currentSection), key, value);
       }
       // For CSV-like sections
@@ -62,8 +64,8 @@ class OsuManiaImporter
   }
 
   /**
-   * @param data The raw parsed JSON data to migrate, as a Dynamic.
-   * @param difficulty
+   * @param songData The raw parsed JSON data to migrate, as a Dynamic.
+   * @param difficulty The difficulty name to assign to the migrated chart.
    * @return SongMetadata
    */
   public static function migrateMetadata(songData:OsuManiaData, difficulty:String = 'normal'):SongMetadata
@@ -117,6 +119,11 @@ class OsuManiaImporter
     return result;
   }
 
+  /**
+   * @param songData The raw parsed JSON data to migrate, as a Dynamic.
+   * @param difficulty The difficulty name to assign to the migrated chart.
+   * @return SongChartData
+   */
   public static function migrateChartData(songData:OsuManiaData, difficulty:String = 'normal'):SongChartData
   {
     trace('Migrating song chart data from Osu!Mania.');
@@ -142,13 +149,15 @@ class OsuManiaImporter
     for (hitObject in hitObjects)
     {
       var wrappedColumn:Int = hitObject.column % (keyCount * 2); // wrap overflow for 9K+
-      if (keyCount <= 4) // if its 5K+ dont add the copies beatmap into the opponent
+      if (keyCount <= 4) // if its 4K or less, flip to BF side
       {
-        var noteOffset:Int = Std.int(Math.abs(keyCount - STRUMLINE_SIZE)); // to make it on the opponent strumline when on 3K it has a one note offset
+        wrappedColumn -= 4;
+        var noteOffset:Int = Std.int(Math.abs(keyCount - STRUMLINE_SIZE));
         var flippedNoteData:Int = wrappedColumn + keyCount + noteOffset;
         result.push(new SongNoteData(hitObject.time, flippedNoteData, hitObject.holdDuration ?? 0, ''));
       }
-      result.push(new SongNoteData(hitObject.time, wrappedColumn, hitObject.holdDuration ?? 0, ''));
+      else
+        result.push(new SongNoteData(hitObject.time, wrappedColumn, hitObject.holdDuration ?? 0, ''));
     }
 
     return result;
@@ -156,7 +165,8 @@ class OsuManiaImporter
 
   static function parseTimingPoints(timingLines:Array<String>):Array<TimingPoint>
   {
-    return timingLines.map(function(line:String):TimingPoint {
+    return timingLines.map(function(line:String):TimingPoint
+    {
       var parts = line.split(",");
       var time = Std.parseFloat(parts[0]);
       var beatLength = Std.parseFloat(parts[1]);
@@ -173,7 +183,8 @@ class OsuManiaImporter
 
   static function parseManiaHitObjects(hitObjectsLines:Array<String>, ?columns:Int = 4):Array<ManiaHitObject>
   {
-    return hitObjectsLines.map(function(line:String):ManiaHitObject {
+    return hitObjectsLines.map(function(line:String):ManiaHitObject
+    {
       var parts = line.split(",");
 
       var x:Int = Std.parseInt(parts[0]);
@@ -188,5 +199,23 @@ class OsuManiaImporter
 
       return new ManiaHitObject(time, noteD, holdDuration);
     });
+  }
+
+  static function parseValue(v:String):Any
+  {
+    var result:Null<Any>;
+
+    if (v.contains('.'))
+    {
+      result = Std.parseFloat(v);
+      if (!Math.isNaN(result)) return result;
+    }
+    else
+    {
+      result = Std.parseInt(v);
+      if (result != null) return result;
+    }
+
+    return v;
   }
 }

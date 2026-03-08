@@ -35,7 +35,6 @@ class ConsoleMacro
   public static function registerClass(className:String):Void
   {
     classes.push(className);
-    trace("Registered console class: " + className);
   }
 
   #if macro
@@ -46,24 +45,25 @@ class ConsoleMacro
 
     // Generate a static field with initialization expression that runs at class load time
     var initFieldName = "__consoleRegistration_" + StringTools.replace(cl, ".", "_");
-    var initField =
-      {
-        name: initFieldName,
-        access: [AStatic, APrivate],
-        kind: FVar(macro :Bool, macro
-          {
-            funkin.util.macro.ConsoleMacro.registerClass($v{cl});
-            true;
-          }),
-        pos: Context.currentPos()
-      };
+    var initField = {
+      name: initFieldName,
+      access: [AStatic, APrivate],
+      kind: FVar(macro :Bool, macro
+        {
+          funkin.util.macro.ConsoleMacro.registerClass($v{cl});
+          true;
+        }),
+      pos: Context.currentPos()
+    };
 
     fields.push(initField);
-    Sys.println(' INFO '.bold().bg_blue() + ' Generated console registration for: $cl');
+    Sys.println(' INFO '.info() + ' Generated console registration for: $cl');
     return fields;
   }
   #end
 }
 
 @:autoBuild(funkin.util.macro.ConsoleMacro.buildConsoleClass())
-interface ConsoleClass {}
+interface ConsoleClass
+{
+}
