@@ -425,6 +425,8 @@ class PolymodHandler
       'clearData', // No score manipulation please
       'setLevelScore', 'setSongScore', 'applySongRank']);
 
+    // `funkin.Assets`
+    // getLibrary() can use libraries to get blacklisted packages
     Polymod.blacklistStaticFields(funkin.Assets, ['getLibrary');
 
     // `funkin.api.*`
