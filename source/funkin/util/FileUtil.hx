@@ -48,6 +48,11 @@ class FileUtil
     extension: 'fnfs',
     label: 'Friday Night Funkin\' Stage',
   };
+
+  public static final FILE_EXTENSION_INFO_AUDIO:Array<FileDialogExtensionInfo> = [{
+    extension: 'ogg, mp3, wav, opus, flac',
+    label: 'Audio File (*.ogg, *.mp3, *.wav, *.opus, *.flac)',
+  }];
   #end
 
   /**
